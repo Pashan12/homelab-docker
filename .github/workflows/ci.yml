@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v6
+
+      - name: Подготовить .env
+        run: cp .env.example .env
+
+      - name: Проверить compose.yaml
+        run: docker compose config --quiet
+
+      - name: Поднять стек и дождаться healthy
+        run: docker compose up -d --build --wait
+
+      - name: Проверить, что прокси отвечает
+        run: curl --fail --silent --show-error http://localhost:8100
+
+      - name: Показать логи, если что-то упало
+        if: failure()
+        run: docker compose logs
+
+      - name: Остановить стек
+        if: always()
+        run: docker compose down -v
