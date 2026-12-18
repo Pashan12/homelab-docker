@@ -13,7 +13,7 @@ services:
   app:
     build: ./app
     environment:
-      GREETING: "Привет из Compose"
+      GREETING: "Привет из CD"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000')"]
       interval: 10s
