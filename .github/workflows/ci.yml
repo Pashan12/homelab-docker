@@ -34,3 +34,18 @@ jobs:
       - name: Остановить стек
         if: always()
         run: docker compose down -v
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: [self-hosted, homelab]
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Выкатить стек через Ansible
+        working-directory: /home/userche1/ansible-lab
+        run: ansible-playbook deploy.yml --vault-password-file /home/userche1/.vault_pass
+
+      - name: Проверить стек после выкатки
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors http://192.168.56.102:8100
